@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rainforests & Nature Reserves — Explore Sri Lanka</title>
+  <meta name="description" content="Discover UNESCO-listed lowland rainforests and misty montane cloud plains in Sri Lanka, including Sinharaja, Knuckles Range, Horton Plains, and Kanneliya." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://example.com/rainforests.html" />
+  <meta property="og:title" content="Rainforests & Nature Reserves — Explore Sri Lanka" />
+  <meta property="og:description" content="Discover UNESCO-listed lowland rainforests and misty montane cloud plains in Sri Lanka, including Sinharaja, Knuckles Range, Horton Plains, and Kanneliya." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 900: '#0E291E', 800: '#1B4332', 700: '#2D6A4F', 600: '#40916C', 100: '#E9F2ED' },
+            ocean: { 800: '#023E8A', 700: '#0077B6', 600: '#0096C7', 100: '#E0F4FC' },
+            sand: { 50: '#FAF9F6', 100: '#F3EFE7', 200: '#E5DCCB', 400: '#C9A96E', 700: '#7C6234' }
+          },
+          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <style>
+    body { background-color: #FAF9F6; color: #1C2621; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .nav-scrolled { background: rgba(250, 249, 246, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(27, 67, 50, 0.12); box-shadow: 0 4px 24px rgba(14, 41, 30, 0.06); }
+    .nav-scrolled .nav-link, .nav-scrolled .brand-text { color: #1B4332; }
+    .nav-transparent .nav-link, .nav-transparent .brand-text { color: #FAF9F6; }
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000; display: flex; flex-direction: column; gap: 0.75rem; }
+  </style>
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body class="antialiased selection:bg-forest-800 selection:text-white flex flex-col min-h-screen">
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 nav-scrolled">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-full bg-forest-800 border border-sand-400/60 flex items-center justify-center text-sand-400 shadow-sm">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </span>
+        <div class="leading-tight">
+          <span class="brand-text font-serif text-lg md:text-xl font-bold tracking-tight block">Explore Sri Lanka</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-sand-400 hidden sm:block">Pearl of the Indian Ocean</span>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Main navigation">
+        <a href="index.html" class="nav-link hover:text-sand-400 transition ">Home</a>
+        <a href="districts.html" class="nav-link hover:text-sand-400 transition ">25 Districts</a>
+        <a href="rainforests.html" class="nav-link hover:text-sand-400 transition text-sand-400 font-semibold">Rainforests</a>
+        <a href="wildlife.html" class="nav-link hover:text-sand-400 transition ">Wildlife</a>
+        <a href="parks.html" class="nav-link hover:text-sand-400 transition ">National Parks</a>
+        <a href="map.html" class="nav-link hover:text-sand-400 transition ">Map & GPS</a>
+        <a href="hotels.html" class="nav-link hover:text-sand-400 transition ">Hotels</a>
+        <a href="planner.html" class="nav-link hover:text-sand-400 transition flex items-center gap-1.5 ">
+          Trip Planner
+          <span id="nav-trip-count" class="inline-flex items-center justify-center w-5 h-5 text-[11px] rounded-full bg-sand-400 text-forest-900 font-bold">0</span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-2 lg:hidden">
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-full bg-forest-900/30 hover:bg-forest-800 text-white transition" aria-label="Open menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-forest-900/98 backdrop-blur-md border-t border-white/10 text-sand-50">
+      <div class="px-6 py-5 grid grid-cols-2 gap-3 text-sm font-medium">
+        <a href="index.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Home</a>
+        <a href="districts.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">25 Districts</a>
+        <a href="rainforests.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 bg-white/10 text-sand-400">Rainforests</a>
+        <a href="wildlife.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Wildlife</a>
+        <a href="parks.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">National Parks</a>
+        <a href="map.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Map & GPS</a>
+        <a href="hotels.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Hotels</a>
+        <a href="planner.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Trip Planner</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-28 pb-20 bg-forest-900 text-sand-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-14">
+        <p class="text-sand-400 text-xs font-semibold uppercase tracking-[0.25em] mb-2">Living Biodiversity</p>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-white">Rainforests &amp; Nature Reserves</h1>
+        <p class="text-sand-100/80 mt-4 leading-relaxed">From UNESCO-listed lowland rainforests to misty montane cloud plains, step into Sri Lanka's ancient ecological sanctuaries.</p>
+      </div>
+      <div id="rainforests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </main>
+  <footer class="bg-forest-900 text-sand-100 py-14 border-t border-white/10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-center md:text-left">
+        <h3 class="font-serif text-2xl font-bold text-white">Explore Sri Lanka</h3>
+        <p class="text-sand-400 text-xs uppercase tracking-[0.22em] mt-1">Discover More. Experience Sri Lanka.</p>
+        <p class="text-xs text-sand-100/60 mt-3">Map data &copy; OpenStreetMap contributors · Routing via OSRM · Designed for SEO &amp; Indexing.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5 text-sm">
+        <a href="districts.html" class="hover:text-sand-400 transition">25 Districts</a>
+        <a href="rainforests.html" class="hover:text-sand-400 transition">Rainforests</a>
+        <a href="wildlife.html" class="hover:text-sand-400 transition">Wildlife</a>
+        <a href="parks.html" class="hover:text-sand-400 transition">National Parks</a>
+        <a href="map.html" class="hover:text-sand-400 transition">Live Map</a>
+        <a href="hotels.html" class="hover:text-sand-400 transition">Hotels</a>
+        <a href="planner.html" class="hover:text-sand-400 transition">Trip Planner</a>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('rainforests-grid').innerHTML = RAINFORESTS.map(r => `
+        <article class="bg-forest-800/70 rounded-2xl overflow-hidden border border-white/10 hover:border-sand-400/50 transition flex flex-col">
+          <img src="${r.img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" loading="lazy" alt="${r.name}" class="w-full h-56 object-cover" />
+          <div class="p-6 flex-1 flex flex-col">
+            <span class="text-[11px] uppercase tracking-widest text-sand-400 font-semibold">${r.tag}</span>
+            <h2 class="font-serif text-2xl font-bold text-white mt-1">${r.name}</h2>
+            <p class="text-xs text-sand-200/80 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${r.district}</p>
+            <p class="text-sm text-sand-100/85 mt-3 flex-1 leading-relaxed">${r.desc}</p>
+            <div class="mt-5 flex items-center gap-2">
+              <a href="map.html?lat=${r.lat}&lng=${r.lng}&name=${encodeURIComponent(r.name)}" class="px-4 py-2 rounded-lg bg-sand-400 text-forest-900 text-xs font-semibold hover:bg-sand-200 transition">Locate on Map</a>
+              <button onclick="addToTrip({id:'${r.id}', name:'${r.name}', type:'rainforest', lat:${r.lat}, lng:${r.lng}})" class="px-4 py-2 rounded-lg border border-white/25 text-white text-xs font-semibold hover:bg-white/10 transition">+ Trip</button>
+            </div>
+          </div>
+        </article>`).join('');
+    });
+  </script>
+</body></html>

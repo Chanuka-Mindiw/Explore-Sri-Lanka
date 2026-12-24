@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All 25 Districts of Sri Lanka — Explore Sri Lanka</title>
+  <meta name="description" content="Explore all 25 districts across 9 provinces of Sri Lanka. Filter by province, view verified GPS coordinates, famous landmarks, and nature reserves." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://example.com/districts.html" />
+  <meta property="og:title" content="All 25 Districts of Sri Lanka — Explore Sri Lanka" />
+  <meta property="og:description" content="Explore all 25 districts across 9 provinces of Sri Lanka. Filter by province, view verified GPS coordinates, famous landmarks, and nature reserves." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 900: '#0E291E', 800: '#1B4332', 700: '#2D6A4F', 600: '#40916C', 100: '#E9F2ED' },
+            ocean: { 800: '#023E8A', 700: '#0077B6', 600: '#0096C7', 100: '#E0F4FC' },
+            sand: { 50: '#FAF9F6', 100: '#F3EFE7', 200: '#E5DCCB', 400: '#C9A96E', 700: '#7C6234' }
+          },
+          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <style>
+    body { background-color: #FAF9F6; color: #1C2621; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .nav-scrolled { background: rgba(250, 249, 246, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(27, 67, 50, 0.12); box-shadow: 0 4px 24px rgba(14, 41, 30, 0.06); }
+    .nav-scrolled .nav-link, .nav-scrolled .brand-text { color: #1B4332; }
+    .nav-transparent .nav-link, .nav-transparent .brand-text { color: #FAF9F6; }
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000; display: flex; flex-direction: column; gap: 0.75rem; }
+  </style>
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body class="antialiased selection:bg-forest-800 selection:text-white flex flex-col min-h-screen">
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 nav-scrolled">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-full bg-forest-800 border border-sand-400/60 flex items-center justify-center text-sand-400 shadow-sm">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </span>
+        <div class="leading-tight">
+          <span class="brand-text font-serif text-lg md:text-xl font-bold tracking-tight block">Explore Sri Lanka</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-sand-400 hidden sm:block">Pearl of the Indian Ocean</span>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Main navigation">
+        <a href="index.html" class="nav-link hover:text-sand-400 transition ">Home</a>
+        <a href="districts.html" class="nav-link hover:text-sand-400 transition text-sand-400 font-semibold">25 Districts</a>
+        <a href="rainforests.html" class="nav-link hover:text-sand-400 transition ">Rainforests</a>
+        <a href="wildlife.html" class="nav-link hover:text-sand-400 transition ">Wildlife</a>
+        <a href="parks.html" class="nav-link hover:text-sand-400 transition ">National Parks</a>
+        <a href="map.html" class="nav-link hover:text-sand-400 transition ">Map & GPS</a>
+        <a href="hotels.html" class="nav-link hover:text-sand-400 transition ">Hotels</a>
+        <a href="planner.html" class="nav-link hover:text-sand-400 transition flex items-center gap-1.5 ">
+          Trip Planner
+          <span id="nav-trip-count" class="inline-flex items-center justify-center w-5 h-5 text-[11px] rounded-full bg-sand-400 text-forest-900 font-bold">0</span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-2 lg:hidden">
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-full bg-forest-900/30 hover:bg-forest-800 text-white transition" aria-label="Open menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-forest-900/98 backdrop-blur-md border-t border-white/10 text-sand-50">
+      <div class="px-6 py-5 grid grid-cols-2 gap-3 text-sm font-medium">
+        <a href="index.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Home</a>
+        <a href="districts.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 bg-white/10 text-sand-400">25 Districts</a>
+        <a href="rainforests.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Rainforests</a>
+        <a href="wildlife.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Wildlife</a>
+        <a href="parks.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">National Parks</a>
+        <a href="map.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Map & GPS</a>
+        <a href="hotels.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Hotels</a>
+        <a href="planner.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Trip Planner</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-28 pb-20 bg-sand-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <p class="text-forest-700 text-xs font-semibold uppercase tracking-[0.25em] mb-2">Island Geography</p>
+          <h1 class="font-serif text-4xl md:text-5xl font-bold text-forest-900">All 25 Districts</h1>
+          <p class="text-gray-600 mt-3 max-w-2xl">Filter by province or search any district to uncover verified coordinates, famous landmarks, waterfalls, wildlife reserves, and hidden gems.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="district-search" type="text" placeholder="Search district..." class="px-4 py-2.5 rounded-xl border border-sand-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-forest-700" />
+          <select id="province-filter" class="px-4 py-2.5 rounded-xl border border-sand-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-forest-700">
+            <option value="All">All 9 Provinces</option>
+            <option value="Western">Western Province</option>
+            <option value="Central">Central Province</option>
+            <option value="Southern">Southern Province</option>
+            <option value="Northern">Northern Province</option>
+            <option value="Eastern">Eastern Province</option>
+            <option value="North Western">North Western Province</option>
+            <option value="North Central">North Central Province</option>
+            <option value="Uva">Uva Province</option>
+            <option value="Sabaragamuwa">Sabaragamuwa Province</option>
+          </select>
+        </div>
+      </div>
+      <div id="districts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </main>
+  <div id="detail-modal" class="fixed inset-0 z-[8500] hidden bg-forest-900/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-sand-200 relative">
+      <button id="detail-modal-close" type="button" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-forest-900 shadow-md flex items-center justify-center" aria-label="Close details">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <div id="detail-modal-content"></div>
+    </div>
+  </div>
+  <footer class="bg-forest-900 text-sand-100 py-14 border-t border-white/10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-center md:text-left">
+        <h3 class="font-serif text-2xl font-bold text-white">Explore Sri Lanka</h3>
+        <p class="text-sand-400 text-xs uppercase tracking-[0.22em] mt-1">Discover More. Experience Sri Lanka.</p>
+        <p class="text-xs text-sand-100/60 mt-3">Map data &copy; OpenStreetMap contributors · Routing via OSRM · Designed for SEO &amp; Indexing.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5 text-sm">
+        <a href="districts.html" class="hover:text-sand-400 transition">25 Districts</a>
+        <a href="rainforests.html" class="hover:text-sand-400 transition">Rainforests</a>
+        <a href="wildlife.html" class="hover:text-sand-400 transition">Wildlife</a>
+        <a href="parks.html" class="hover:text-sand-400 transition">National Parks</a>
+        <a href="map.html" class="hover:text-sand-400 transition">Live Map</a>
+        <a href="hotels.html" class="hover:text-sand-400 transition">Hotels</a>
+        <a href="planner.html" class="hover:text-sand-400 transition">Trip Planner</a>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+
+  <script>
+    function renderDistricts() {
+      const q = document.getElementById('district-search').value.trim().toLowerCase();
+      const prov = document.getElementById('province-filter').value;
+      const filtered = DISTRICTS.filter(d => (prov === 'All' || d.province === prov) && (d.name.toLowerCase().includes(q) || d.intro.toLowerCase().includes(q) || d.highlights.some(h => h.toLowerCase().includes(q))));
+      const grid = document.getElementById('districts-grid');
+      if (!filtered.length) { grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-10">No districts match your filter.</p>`; return; }
+      grid.innerHTML = filtered.map(d => `
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-sand-200 flex flex-col group">
+          <div class="relative h-52 overflow-hidden bg-forest-900">
+            <img src="${d.img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" loading="lazy" alt="${d.name} District, Sri Lanka" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-forest-900/80 backdrop-blur text-sand-100 text-[11px] font-medium">${d.province}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-serif text-2xl font-bold text-forest-900">${d.name}</h2>
+              <span class="text-[11px] font-mono text-gray-400 mt-1">${d.lat.toFixed(2)}°N</span>
+            </div>
+            <p class="text-sm text-gray-600 mt-2 line-clamp-2 flex-1">${d.intro}</p>
+            <p class="text-xs text-forest-700 font-medium mt-3"><i class="fa-solid fa-sparkles mr-1 text-sand-400"></i> ${d.bestFor}</p>
+            <div class="mt-4 pt-4 border-t border-sand-100 flex items-center justify-between gap-2">
+              <button onclick="openDistrictModal('${d.id}')" class="text-xs font-semibold text-forest-800 hover:text-ocean-700 transition">Explore Details →</button>
+              <div class="flex gap-1.5">
+                <a href="map.html?lat=${d.lat}&lng=${d.lng}&name=${encodeURIComponent(d.name + ' District')}" class="p-2 rounded-lg bg-ocean-100 text-ocean-700 hover:bg-ocean-700 hover:text-white transition" title="Show on map"><i class="fa-solid fa-location-dot text-xs"></i></a>
+                <button onclick="addToTrip({id:'${d.id}', name:'${d.name} District', type:'district', lat:${d.lat}, lng:${d.lng}})" class="p-2 rounded-lg bg-sand-100 text-forest-900 hover:bg-forest-800 hover:text-white transition" title="Add to trip"><i class="fa-solid fa-plus text-xs"></i></button>
+              </div>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    function openDistrictModal(id) {
+      const d = DISTRICTS.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('detail-modal-content').innerHTML = `
+        <img src="${d.img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" alt="${d.name}" class="w-full h-64 object-cover" />
+        <div class="p-6 md:p-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-forest-700 font-semibold">${d.province} Province · ${d.lat.toFixed(4)}° N, ${d.lng.toFixed(4)}° E</span>
+          <h3 class="font-serif text-3xl md:text-4xl font-bold text-forest-900 mt-1">${d.name} District</h3>
+          <p class="text-gray-600 mt-3 leading-relaxed">${d.intro}</p>
+          <div class="mt-6 grid sm:grid-cols-2 gap-4">
+            <div class="bg-sand-50 rounded-xl p-4 border border-sand-200">
+              <h4 class="text-xs uppercase tracking-wider font-bold text-forest-800 mb-2">Famous Attractions</h4>
+              <ul class="space-y-1.5 text-sm text-gray-700">${d.highlights.map(h => `<li><i class="fa-solid fa-check text-forest-700 mr-2 text-xs"></i>${h}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-forest-100/60 rounded-xl p-4 border border-forest-700/15">
+              <h4 class="text-xs uppercase tracking-wider font-bold text-forest-800 mb-2">Nature &amp; Wildlife</h4>
+              <p class="text-sm text-forest-900">${d.nature}</p>
+              <p class="text-xs text-gray-600 mt-2"><strong>Best for:</strong> ${d.bestFor}</p>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="map.html?lat=${d.lat}&lng=${d.lng}&name=${encodeURIComponent(d.name + ' District')}" class="px-5 py-2.5 rounded-xl bg-ocean-700 text-white text-sm font-semibold hover:bg-ocean-600 transition"><i class="fa-solid fa-map mr-2"></i>Show on Map</a>
+            <button onclick="addToTrip({id:'${d.id}', name:'${d.name} District', type:'district', lat:${d.lat}, lng:${d.lng}})" class="px-5 py-2.5 rounded-xl bg-forest-800 text-white text-sm font-semibold hover:bg-forest-700 transition"><i class="fa-solid fa-plus mr-2"></i>Add to Trip Planner</button>
+          </div>
+        </div>`;
+      const m = document.getElementById('detail-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('district-search').addEventListener('input', renderDistricts);
+      document.getElementById('province-filter').addEventListener('change', renderDistricts);
+      document.getElementById('detail-modal-close').addEventListener('click', () => document.getElementById('detail-modal').classList.add('hidden'));
+      renderDistricts();
+    });
+  </script>
+</body></html>

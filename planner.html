@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Planner — Explore Sri Lanka</title>
+  <meta name="description" content="Build and manage your personal Sri Lanka itinerary by saving districts, rainforests, and national parks directly in your browser." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://example.com/planner.html" />
+  <meta property="og:title" content="Trip Planner — Explore Sri Lanka" />
+  <meta property="og:description" content="Build and manage your personal Sri Lanka itinerary by saving districts, rainforests, and national parks directly in your browser." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 900: '#0E291E', 800: '#1B4332', 700: '#2D6A4F', 600: '#40916C', 100: '#E9F2ED' },
+            ocean: { 800: '#023E8A', 700: '#0077B6', 600: '#0096C7', 100: '#E0F4FC' },
+            sand: { 50: '#FAF9F6', 100: '#F3EFE7', 200: '#E5DCCB', 400: '#C9A96E', 700: '#7C6234' }
+          },
+          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <style>
+    body { background-color: #FAF9F6; color: #1C2621; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .nav-scrolled { background: rgba(250, 249, 246, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(27, 67, 50, 0.12); box-shadow: 0 4px 24px rgba(14, 41, 30, 0.06); }
+    .nav-scrolled .nav-link, .nav-scrolled .brand-text { color: #1B4332; }
+    .nav-transparent .nav-link, .nav-transparent .brand-text { color: #FAF9F6; }
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000; display: flex; flex-direction: column; gap: 0.75rem; }
+  </style>
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body class="antialiased selection:bg-forest-800 selection:text-white flex flex-col min-h-screen">
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 nav-scrolled">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-full bg-forest-800 border border-sand-400/60 flex items-center justify-center text-sand-400 shadow-sm">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </span>
+        <div class="leading-tight">
+          <span class="brand-text font-serif text-lg md:text-xl font-bold tracking-tight block">Explore Sri Lanka</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-sand-400 hidden sm:block">Pearl of the Indian Ocean</span>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Main navigation">
+        <a href="index.html" class="nav-link hover:text-sand-400 transition ">Home</a>
+        <a href="districts.html" class="nav-link hover:text-sand-400 transition ">25 Districts</a>
+        <a href="rainforests.html" class="nav-link hover:text-sand-400 transition ">Rainforests</a>
+        <a href="wildlife.html" class="nav-link hover:text-sand-400 transition ">Wildlife</a>
+        <a href="parks.html" class="nav-link hover:text-sand-400 transition ">National Parks</a>
+        <a href="map.html" class="nav-link hover:text-sand-400 transition ">Map & GPS</a>
+        <a href="hotels.html" class="nav-link hover:text-sand-400 transition ">Hotels</a>
+        <a href="planner.html" class="nav-link hover:text-sand-400 transition flex items-center gap-1.5 text-sand-400 font-semibold">
+          Trip Planner
+          <span id="nav-trip-count" class="inline-flex items-center justify-center w-5 h-5 text-[11px] rounded-full bg-sand-400 text-forest-900 font-bold">0</span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-2 lg:hidden">
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-full bg-forest-900/30 hover:bg-forest-800 text-white transition" aria-label="Open menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-forest-900/98 backdrop-blur-md border-t border-white/10 text-sand-50">
+      <div class="px-6 py-5 grid grid-cols-2 gap-3 text-sm font-medium">
+        <a href="index.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Home</a>
+        <a href="districts.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">25 Districts</a>
+        <a href="rainforests.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Rainforests</a>
+        <a href="wildlife.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Wildlife</a>
+        <a href="parks.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">National Parks</a>
+        <a href="map.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Map & GPS</a>
+        <a href="hotels.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Hotels</a>
+        <a href="planner.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 bg-white/10 text-sand-400">Trip Planner</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-28 pb-20 bg-sand-100">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-forest-700 text-xs font-semibold uppercase tracking-[0.25em] mb-2">Personal Itinerary</p>
+          <h1 class="font-serif text-4xl md:text-5xl font-bold text-forest-900">Trip Planner</h1>
+          <p class="text-gray-600 mt-2">Your saved districts, rainforests, and national parks are stored locally in your browser.</p>
+        </div>
+        <button id="clear-trip-btn" type="button" class="px-4 py-2 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold transition">Clear Itinerary</button>
+      </div>
+      <div id="trip-list" class="space-y-3"></div>
+    </div>
+  </main>
+  <footer class="bg-forest-900 text-sand-100 py-14 border-t border-white/10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-center md:text-left">
+        <h3 class="font-serif text-2xl font-bold text-white">Explore Sri Lanka</h3>
+        <p class="text-sand-400 text-xs uppercase tracking-[0.22em] mt-1">Discover More. Experience Sri Lanka.</p>
+        <p class="text-xs text-sand-100/60 mt-3">Map data &copy; OpenStreetMap contributors · Routing via OSRM · Designed for SEO &amp; Indexing.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5 text-sm">
+        <a href="districts.html" class="hover:text-sand-400 transition">25 Districts</a>
+        <a href="rainforests.html" class="hover:text-sand-400 transition">Rainforests</a>
+        <a href="wildlife.html" class="hover:text-sand-400 transition">Wildlife</a>
+        <a href="parks.html" class="hover:text-sand-400 transition">National Parks</a>
+        <a href="map.html" class="hover:text-sand-400 transition">Live Map</a>
+        <a href="hotels.html" class="hover:text-sand-400 transition">Hotels</a>
+        <a href="planner.html" class="hover:text-sand-400 transition">Trip Planner</a>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+
+  <script>
+    function removeFromTrip(id) {
+      const plan = getTripPlan().filter(p => p.id !== id);
+      try { localStorage.setItem('explore_sl_trip', JSON.stringify(plan)); } catch {}
+      updateNavTripCount();
+      renderTripPlanner();
+    }
+    function renderTripPlanner() {
+      const plan = getTripPlan(), container = document.getElementById('trip-list');
+      if (!plan.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-sand-200 text-gray-500"><i class="fa-solid fa-map-pin text-3xl text-sand-400 mb-3"></i><p class="font-medium text-forest-900">Your Sri Lanka itinerary is empty.</p><p class="text-sm mt-1">Visit <a href="districts.html" class="underline text-forest-700">Districts</a>, <a href="rainforests.html" class="underline text-forest-700">Rainforests</a>, or <a href="parks.html" class="underline text-forest-700">National Parks</a> to add destinations.</p></div>`;
+        return;
+      }
+      container.innerHTML = plan.map((item, idx) => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-4">
+            <span class="w-9 h-9 rounded-full bg-forest-800 text-sand-100 font-bold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div>
+              <h2 class="font-serif text-lg font-bold text-forest-900">${item.name}</h2>
+              <p class="text-xs text-gray-500 uppercase tracking-wider">${item.type} · ${item.lat.toFixed(4)}° N, ${item.lng.toFixed(4)}° E</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="map.html?lat=${item.lat}&lng=${item.lng}&name=${encodeURIComponent(item.name)}" class="px-3 py-1.5 rounded-lg bg-ocean-100 text-ocean-700 hover:bg-ocean-700 hover:text-white text-xs font-semibold transition">View on Map</a>
+            <button onclick="removeFromTrip('${item.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-xs font-semibold transition">Remove</button>
+          </div>
+        </div>`).join('');
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('clear-trip-btn').addEventListener('click', () => {
+        try { localStorage.setItem('explore_sl_trip', '[]'); } catch {}
+        updateNavTripCount(); renderTripPlanner(); showToast('Trip itinerary cleared.');
+      });
+      renderTripPlanner();
+    });
+  </script>
+</body></html>

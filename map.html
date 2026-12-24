@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Map, Live GPS & OSRM Routing — Explore Sri Lanka</title>
+  <meta name="description" content="Explore verified coordinates across Sri Lanka on an interactive OpenStreetMap map with live GPS tracking and OSRM route calculation." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://example.com/map.html" />
+  <meta property="og:title" content="Interactive Map, Live GPS & OSRM Routing — Explore Sri Lanka" />
+  <meta property="og:description" content="Explore verified coordinates across Sri Lanka on an interactive OpenStreetMap map with live GPS tracking and OSRM route calculation." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 900: '#0E291E', 800: '#1B4332', 700: '#2D6A4F', 600: '#40916C', 100: '#E9F2ED' },
+            ocean: { 800: '#023E8A', 700: '#0077B6', 600: '#0096C7', 100: '#E0F4FC' },
+            sand: { 50: '#FAF9F6', 100: '#F3EFE7', 200: '#E5DCCB', 400: '#C9A96E', 700: '#7C6234' }
+          },
+          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>#sri-lanka-map { height: 580px; width: 100%; border-radius: 1rem; z-index: 10; }</style>
+  <style>
+    body { background-color: #FAF9F6; color: #1C2621; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .nav-scrolled { background: rgba(250, 249, 246, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(27, 67, 50, 0.12); box-shadow: 0 4px 24px rgba(14, 41, 30, 0.06); }
+    .nav-scrolled .nav-link, .nav-scrolled .brand-text { color: #1B4332; }
+    .nav-transparent .nav-link, .nav-transparent .brand-text { color: #FAF9F6; }
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000; display: flex; flex-direction: column; gap: 0.75rem; }
+  </style>
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body class="antialiased selection:bg-forest-800 selection:text-white flex flex-col min-h-screen">
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 nav-scrolled">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-full bg-forest-800 border border-sand-400/60 flex items-center justify-center text-sand-400 shadow-sm">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </span>
+        <div class="leading-tight">
+          <span class="brand-text font-serif text-lg md:text-xl font-bold tracking-tight block">Explore Sri Lanka</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-sand-400 hidden sm:block">Pearl of the Indian Ocean</span>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Main navigation">
+        <a href="index.html" class="nav-link hover:text-sand-400 transition ">Home</a>
+        <a href="districts.html" class="nav-link hover:text-sand-400 transition ">25 Districts</a>
+        <a href="rainforests.html" class="nav-link hover:text-sand-400 transition ">Rainforests</a>
+        <a href="wildlife.html" class="nav-link hover:text-sand-400 transition ">Wildlife</a>
+        <a href="parks.html" class="nav-link hover:text-sand-400 transition ">National Parks</a>
+        <a href="map.html" class="nav-link hover:text-sand-400 transition text-sand-400 font-semibold">Map & GPS</a>
+        <a href="hotels.html" class="nav-link hover:text-sand-400 transition ">Hotels</a>
+        <a href="planner.html" class="nav-link hover:text-sand-400 transition flex items-center gap-1.5 ">
+          Trip Planner
+          <span id="nav-trip-count" class="inline-flex items-center justify-center w-5 h-5 text-[11px] rounded-full bg-sand-400 text-forest-900 font-bold">0</span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-2 lg:hidden">
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-full bg-forest-900/30 hover:bg-forest-800 text-white transition" aria-label="Open menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-forest-900/98 backdrop-blur-md border-t border-white/10 text-sand-50">
+      <div class="px-6 py-5 grid grid-cols-2 gap-3 text-sm font-medium">
+        <a href="index.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Home</a>
+        <a href="districts.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">25 Districts</a>
+        <a href="rainforests.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Rainforests</a>
+        <a href="wildlife.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Wildlife</a>
+        <a href="parks.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">National Parks</a>
+        <a href="map.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 bg-white/10 text-sand-400">Map & GPS</a>
+        <a href="hotels.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Hotels</a>
+        <a href="planner.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Trip Planner</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-28 pb-20 bg-sand-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <p class="text-ocean-700 text-xs font-semibold uppercase tracking-[0.25em] mb-2">OpenStreetMap · Leaflet.js · Geolocation API</p>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-forest-900">Interactive Map &amp; Live Navigation</h1>
+      </div>
+      <div class="bg-white rounded-2xl shadow-md border border-sand-200 p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-layer="all" class="map-layer-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-forest-800 text-white transition">All Markers</button>
+          <button data-layer="district" class="map-layer-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-sand-100 text-forest-900 hover:bg-sand-200 transition">25 Districts</button>
+          <button data-layer="park" class="map-layer-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-sand-100 text-forest-900 hover:bg-sand-200 transition">National Parks</button>
+          <button data-layer="rainforest" class="map-layer-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-sand-100 text-forest-900 hover:bg-sand-200 transition">Rainforests</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="gps-locate-btn" type="button" class="px-4 py-2 rounded-lg bg-ocean-700 hover:bg-ocean-600 text-white text-xs font-semibold transition flex items-center gap-2"><i class="fa-solid fa-location-crosshairs"></i> Locate Me</button>
+          <button id="gps-track-btn" type="button" class="px-4 py-2 rounded-lg bg-forest-700 hover:bg-forest-600 text-white text-xs font-semibold transition flex items-center gap-2"><i class="fa-solid fa-play"></i> Start Live Tracking</button>
+          <button id="gps-stop-btn" type="button" class="hidden px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition flex items-center gap-2"><i class="fa-solid fa-stop"></i> Stop Tracking</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8"><div class="relative rounded-2xl overflow-hidden shadow-lg border border-sand-200 bg-sand-100"><div id="sri-lanka-map"></div></div></div>
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-sand-200">
+            <h2 class="font-serif text-xl font-bold text-forest-900 flex items-center gap-2 mb-3"><i class="fa-solid fa-satellite-dish text-ocean-700 text-base"></i> Live GPS Telemetry</h2>
+            <p id="gps-status" class="text-xs text-gray-600 bg-sand-100 rounded-lg p-3 mb-4">GPS idle. Click <strong>Locate Me</strong> or <strong>Start Live Tracking</strong>.</p>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="bg-sand-50 rounded-lg p-2.5 border border-sand-200"><span class="text-[10px] uppercase text-gray-500 block">Latitude</span><span id="gps-lat" class="font-mono font-semibold">—</span></div>
+              <div class="bg-sand-50 rounded-lg p-2.5 border border-sand-200"><span class="text-[10px] uppercase text-gray-500 block">Longitude</span><span id="gps-lng" class="font-mono font-semibold">—</span></div>
+              <div class="bg-sand-50 rounded-lg p-2.5 border border-sand-200"><span class="text-[10px] uppercase text-gray-500 block">Accuracy</span><span id="gps-acc" class="font-mono font-semibold">—</span></div>
+              <div class="bg-sand-50 rounded-lg p-2.5 border border-sand-200"><span class="text-[10px] uppercase text-gray-500 block">Trail</span><span id="gps-dist" class="font-mono font-semibold">0.00 km</span></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-sand-200 flex-1">
+            <h2 class="font-serif text-xl font-bold text-forest-900 flex items-center gap-2 mb-3"><i class="fa-solid fa-route text-forest-700 text-base"></i> Route Navigation</h2>
+            <div class="space-y-3 text-sm">
+              <div><label for="route-origin" class="block text-xs font-medium text-gray-600 mb-1">Starting Point</label><select id="route-origin" class="w-full px-3 py-2 rounded-lg border border-sand-200 bg-sand-50"><option value="gps">My Current GPS Location</option></select></div>
+              <div><label for="route-dest" class="block text-xs font-medium text-gray-600 mb-1">Destination</label><select id="route-dest" class="w-full px-3 py-2 rounded-lg border border-sand-200 bg-sand-50"></select></div>
+              <div><label for="route-mode" class="block text-xs font-medium text-gray-600 mb-1">Transport Mode</label><select id="route-mode" class="w-full px-3 py-2 rounded-lg border border-sand-200 bg-sand-50"><option value="driving">Driving</option><option value="walking">Walking</option><option value="cycling">Cycling</option></select></div>
+              <button id="calc-route-btn" type="button" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white font-semibold transition">Calculate Real Route</button>
+              <div id="route-summary" class="hidden rounded-xl bg-forest-100 border border-forest-700/20 p-3 text-xs text-forest-900"></div>
+              <a id="external-nav-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden block text-center py-2 rounded-xl border border-ocean-700 text-ocean-700 text-xs font-semibold">Open in Google Maps</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="bg-forest-900 text-sand-100 py-14 border-t border-white/10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-center md:text-left">
+        <h3 class="font-serif text-2xl font-bold text-white">Explore Sri Lanka</h3>
+        <p class="text-sand-400 text-xs uppercase tracking-[0.22em] mt-1">Discover More. Experience Sri Lanka.</p>
+        <p class="text-xs text-sand-100/60 mt-3">Map data &copy; OpenStreetMap contributors · Routing via OSRM · Designed for SEO &amp; Indexing.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5 text-sm">
+        <a href="districts.html" class="hover:text-sand-400 transition">25 Districts</a>
+        <a href="rainforests.html" class="hover:text-sand-400 transition">Rainforests</a>
+        <a href="wildlife.html" class="hover:text-sand-400 transition">Wildlife</a>
+        <a href="parks.html" class="hover:text-sand-400 transition">National Parks</a>
+        <a href="map.html" class="hover:text-sand-400 transition">Live Map</a>
+        <a href="hotels.html" class="hover:text-sand-400 transition">Hotels</a>
+        <a href="planner.html" class="hover:text-sand-400 transition">Trip Planner</a>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+
+  <script>
+    let map, markerLayer, routeLayer, gpsMarker, gpsAccuracyCircle, gpsTrailLine, watchId = null, currentGpsCoords = null, trailCoords = [], trailDistanceKm = 0;
+    function renderMapMarkers(filter) {
+      markerLayer.clearLayers();
+      const items = filter === 'all' ? ALL_PLACES : ALL_PLACES.filter(p => p.type === filter);
+      items.forEach(p => {
+        const color = p.type === 'park' ? '#0077B6' : p.type === 'rainforest' ? '#1B4332' : '#C9A96E';
+        L.circleMarker([p.lat, p.lng], { radius: 8, fillColor: color, color: '#FFF', weight: 2, fillOpacity: 0.92 }).addTo(markerLayer)
+          .bindPopup(`<div class="p-1 min-w-[180px]"><p class="text-[10px] uppercase font-bold text-gray-500">${p.type}</p><h4 class="font-bold text-base">${p.name}</h4><p class="text-xs text-gray-600 mt-1">${p.lat.toFixed(4)}° N, ${p.lng.toFixed(4)}° E</p><button onclick="addToTrip({id:'${p.id}', name:'${p.name.replace(/'/g, "\\'")}', type:'${p.type}', lat:${p.lat}, lng:${p.lng}})" class="mt-2 w-full py-1.5 rounded bg-[#1B4332] text-white text-xs font-semibold">+ Add to Trip</button></div>`);
+      });
+    }
+    function updateGpsUI(pos) {
+      const { latitude, longitude, accuracy } = pos.coords;
+      if (currentGpsCoords) { const d = haversineKm(currentGpsCoords.lat, currentGpsCoords.lng, latitude, longitude); if (d > 0.005) trailDistanceKm += d; }
+      currentGpsCoords = { lat: latitude, lng: longitude };
+      trailCoords.push([latitude, longitude]);
+      document.getElementById('gps-lat').textContent = latitude.toFixed(5) + '°';
+      document.getElementById('gps-lng').textContent = longitude.toFixed(5) + '°';
+      document.getElementById('gps-acc').textContent = `±${Math.round(accuracy)} m`;
+      document.getElementById('gps-dist').textContent = `${trailDistanceKm.toFixed(2)} km`;
+      document.getElementById('gps-status').innerHTML = `<span class="text-forest-800 font-semibold">Live GPS Active.</span> Accuracy: ±${Math.round(accuracy)}m.`;
+      if (!gpsMarker) {
+        const pulseIcon = L.divIcon({ className: '', html: '<div class="gps-pulse-wrapper"><div class="gps-pulse-ring"></div><div class="gps-pulse-dot"></div></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+        gpsMarker = L.marker([latitude, longitude], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
+        gpsAccuracyCircle = L.circle([latitude, longitude], { radius: accuracy, color: '#0077B6', fillOpacity: 0.12, weight: 1 }).addTo(map);
+        gpsTrailLine = L.polyline(trailCoords, { color: '#0077B6', weight: 4 }).addTo(map);
+      } else {
+        gpsMarker.setLatLng([latitude, longitude]);
+        gpsAccuracyCircle.setLatLng([latitude, longitude]).setRadius(accuracy);
+        gpsTrailLine.setLatLngs(trailCoords);
+      }
+      map.flyTo([latitude, longitude], Math.max(map.getZoom(), 12), { duration: 1.4 });
+    }
+    async function calculateRoute() {
+      const o = document.getElementById('route-origin').value, d = document.getElementById('route-dest').value, m = document.getElementById('route-mode').value;
+      const start = o === 'gps' ? currentGpsCoords : ALL_PLACES.find(p => p.id === o);
+      const end = ALL_PLACES.find(p => p.id === d);
+      if (!start) { showToast('Click "Locate Me" first or select a starting district.', 'error'); return; }
+      const sum = document.getElementById('route-summary'), ext = document.getElementById('external-nav-link');
+      sum.classList.remove('hidden'); sum.innerHTML = 'Calculating route via OSRM...';
+      ext.href = `https://www.google.com/maps/dir/?api=1&origin=${start.lat},${start.lng}&destination=${end.lat},${end.lng}&travelmode=${m}`; ext.classList.remove('hidden');
+      const profile = m === 'walking' ? 'foot' : m === 'cycling' ? 'bike' : 'driving';
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/${profile}/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`);
+        const data = await res.json();
+        const r = data.routes[0];
+        routeLayer.clearLayers();
+        L.polyline(r.geometry.coordinates.map(c => [c[1], c[0]]), { color: '#1B4332', weight: 6, opacity: 0.35 }).addTo(routeLayer);
+        const line = L.polyline(r.geometry.coordinates.map(c => [c[1], c[0]]), { color: '#1B4332', weight: 4, className: 'animated-route-line' }).addTo(routeLayer);
+        map.fitBounds(line.getBounds(), { padding: [40, 40] });
+        sum.innerHTML = `<strong>Route Ready (${m}):</strong> ${(r.distance/1000).toFixed(1)} km · ${Math.round(r.duration/60)} min`;
+      } catch { sum.innerHTML = 'OSRM unavailable. Use Google Maps link below.'; }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      map = L.map('sri-lanka-map', { scrollWheelZoom: false }).setView([7.8731, 80.7718], 7.4);
+      L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5v3f_1_5cafa1fb630f9c9cd6a26f9a', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(map);
+      markerLayer = L.layerGroup().addTo(map); routeLayer = L.layerGroup().addTo(map);
+      renderMapMarkers('all');
+      const ro = document.getElementById('route-origin'), rd = document.getElementById('route-dest');
+      ALL_PLACES.forEach(p => { ro.add(new Option(p.name, p.id)); rd.add(new Option(p.name, p.id)); });
+      rd.value = 'd-galle';
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('lat') && params.get('lng')) {
+        const lat = parseFloat(params.get('lat')), lng = parseFloat(params.get('lng')), name = params.get('name') || 'Selected Location';
+        map.flyTo([lat, lng], 11, { duration: 1.4 });
+        L.popup().setLatLng([lat, lng]).setContent(`<strong>${name}</strong>`).openOn(map);
+      }
+      document.querySelectorAll('.map-layer-btn').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.map-layer-btn').forEach(b => b.className = 'map-layer-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-sand-100 text-forest-900 hover:bg-sand-200 transition');
+        btn.className = 'map-layer-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-forest-800 text-white transition';
+        renderMapMarkers(btn.dataset.layer);
+      }));
+      document.getElementById('gps-locate-btn').addEventListener('click', () => navigator.geolocation?.getCurrentPosition(updateGpsUI, e => showToast(e.message, 'error')));
+      document.getElementById('gps-track-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) return;
+        document.getElementById('gps-track-btn').classList.add('hidden'); document.getElementById('gps-stop-btn').classList.remove('hidden');
+        watchId = navigator.geolocation.watchPosition(updateGpsUI, e => showToast(e.message, 'error'), { enableHighAccuracy: true });
+      });
+      document.getElementById('gps-stop-btn').addEventListener('click', () => {
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        document.getElementById('gps-track-btn').classList.remove('hidden'); document.getElementById('gps-stop-btn').classList.add('hidden');
+      });
+      document.getElementById('calc-route-btn').addEventListener('click', calculateRoute);
+    });
+  </script>
+</body></html>

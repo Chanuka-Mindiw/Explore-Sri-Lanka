@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Sri Lanka — Discover More. Experience Sri Lanka.</title>
+  <meta name="description" content="A premium interactive tourism, wildlife, and geographical discovery platform for Sri Lanka. Explore all 25 districts, national parks, rainforests, and live maps." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://example.com/index.html" />
+  <meta property="og:title" content="Explore Sri Lanka — Discover More. Experience Sri Lanka." />
+  <meta property="og:description" content="A premium interactive tourism, wildlife, and geographical discovery platform for Sri Lanka. Explore all 25 districts, national parks, rainforests, and live maps." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 900: '#0E291E', 800: '#1B4332', 700: '#2D6A4F', 600: '#40916C', 100: '#E9F2ED' },
+            ocean: { 800: '#023E8A', 700: '#0077B6', 600: '#0096C7', 100: '#E0F4FC' },
+            sand: { 50: '#FAF9F6', 100: '#F3EFE7', 200: '#E5DCCB', 400: '#C9A96E', 700: '#7C6234' }
+          },
+          fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>@keyframes kenBurns { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } } .ken-burns { animation: kenBurns 28s ease-in-out infinite; }</style>
+  <style>
+    body { background-color: #FAF9F6; color: #1C2621; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .nav-scrolled { background: rgba(250, 249, 246, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(27, 67, 50, 0.12); box-shadow: 0 4px 24px rgba(14, 41, 30, 0.06); }
+    .nav-scrolled .nav-link, .nav-scrolled .brand-text { color: #1B4332; }
+    .nav-transparent .nav-link, .nav-transparent .brand-text { color: #FAF9F6; }
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000; display: flex; flex-direction: column; gap: 0.75rem; }
+  </style>
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body class="antialiased selection:bg-forest-800 selection:text-white flex flex-col min-h-screen">
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 nav-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-full bg-forest-800 border border-sand-400/60 flex items-center justify-center text-sand-400 shadow-sm">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </span>
+        <div class="leading-tight">
+          <span class="brand-text font-serif text-lg md:text-xl font-bold tracking-tight block">Explore Sri Lanka</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-sand-400 hidden sm:block">Pearl of the Indian Ocean</span>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Main navigation">
+        <a href="index.html" class="nav-link hover:text-sand-400 transition text-sand-400 font-semibold">Home</a>
+        <a href="districts.html" class="nav-link hover:text-sand-400 transition ">25 Districts</a>
+        <a href="rainforests.html" class="nav-link hover:text-sand-400 transition ">Rainforests</a>
+        <a href="wildlife.html" class="nav-link hover:text-sand-400 transition ">Wildlife</a>
+        <a href="parks.html" class="nav-link hover:text-sand-400 transition ">National Parks</a>
+        <a href="map.html" class="nav-link hover:text-sand-400 transition ">Map & GPS</a>
+        <a href="hotels.html" class="nav-link hover:text-sand-400 transition ">Hotels</a>
+        <a href="planner.html" class="nav-link hover:text-sand-400 transition flex items-center gap-1.5 ">
+          Trip Planner
+          <span id="nav-trip-count" class="inline-flex items-center justify-center w-5 h-5 text-[11px] rounded-full bg-sand-400 text-forest-900 font-bold">0</span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-2 lg:hidden">
+        <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-full bg-forest-900/30 hover:bg-forest-800 text-white transition" aria-label="Open menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-forest-900/98 backdrop-blur-md border-t border-white/10 text-sand-50">
+      <div class="px-6 py-5 grid grid-cols-2 gap-3 text-sm font-medium">
+        <a href="index.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 bg-white/10 text-sand-400">Home</a>
+        <a href="districts.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">25 Districts</a>
+        <a href="rainforests.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Rainforests</a>
+        <a href="wildlife.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Wildlife</a>
+        <a href="parks.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">National Parks</a>
+        <a href="map.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Map & GPS</a>
+        <a href="hotels.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Hotels</a>
+        <a href="planner.html" class="py-2.5 px-3 rounded-lg hover:bg-white/10 ">Trip Planner</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-forest-900">
+      <div class="absolute inset-0">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sigiriya.jpg?width=1600" alt="Lush green mountains and tea plantations of Sri Lanka" class="w-full h-full object-cover ken-burns opacity-90" />
+        <video autoplay muted loop playsinline poster="https://commons.wikimedia.org/wiki/Special:FilePath/Sigiriya.jpg?width=1600" class="absolute inset-0 w-full h-full object-cover opacity-55">
+          <source src="https://cdn.coverr.co/videos/coverr-aerial-view-of-green-mountains-in-fog-5462/1080p.mp4" type="video/mp4" />
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-b from-forest-900/65 via-forest-900/35 to-forest-900/80"></div>
+      </div>
+      <div class="relative z-10 max-w-5xl mx-auto px-6 text-center pt-24 pb-16">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/25 text-sand-100 text-xs uppercase tracking-[0.25em] mb-6">
+          <i class="fa-solid fa-location-dot text-sand-400"></i> 7.8731° N, 80.7718° E · Indian Ocean
+        </span>
+        <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl font-bold text-white leading-[1.08] tracking-tight">
+          Discover the Pearl<br /><span class="italic font-normal text-sand-200">of the Indian Ocean</span>
+        </h1>
+        <p class="mt-6 text-lg md:text-xl text-sand-100/90 max-w-2xl mx-auto font-light leading-relaxed">
+          Misty cloud forests, ancient kingdoms, wild leopard safaris, and golden southern coastlines — all 25 districts of Sri Lanka mapped and ready to explore.
+        </p>
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a href="districts.html" class="px-7 py-3.5 rounded-full bg-sand-400 hover:bg-sand-200 text-forest-900 font-semibold text-sm transition shadow-lg">
+            <i class="fa-solid fa-map-location-dot mr-2"></i>Explore 25 Districts
+          </a>
+          <a href="wildlife.html" class="px-7 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-medium text-sm transition">
+            <i class="fa-solid fa-paw mr-2"></i>Discover Wildlife
+          </a>
+          <a href="map.html" class="px-7 py-3.5 rounded-full bg-ocean-700/90 hover:bg-ocean-600 text-white font-medium text-sm transition shadow-lg">
+            <i class="fa-solid fa-location-crosshairs mr-2"></i>Live Map &amp; GPS
+          </a>
+        </div>
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto text-white/95 border-t border-white/20 pt-8">
+          <div><p class="font-serif text-3xl font-bold text-sand-200">25</p><p class="text-xs uppercase tracking-widest text-sand-100/80 mt-1">Districts Mapped</p></div>
+          <div><p class="font-serif text-3xl font-bold text-sand-200">26+</p><p class="text-xs uppercase tracking-widest text-sand-100/80 mt-1">National Parks</p></div>
+          <div><p class="font-serif text-3xl font-bold text-sand-200">1,340<span class="text-lg">km</span></p><p class="text-xs uppercase tracking-widest text-sand-100/80 mt-1">Coastline</p></div>
+          <div><p class="font-serif text-3xl font-bold text-sand-200">8</p><p class="text-xs uppercase tracking-widest text-sand-100/80 mt-1">UNESCO Sites</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 bg-sand-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <p class="text-forest-700 text-xs font-semibold uppercase tracking-[0.25em] mb-2">Explore By Category</p>
+          <h2 class="font-serif text-4xl font-bold text-forest-900">Your Complete Sri Lanka Guide</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <a href="districts.html" class="bg-white p-7 rounded-2xl border border-sand-200 shadow-sm hover:shadow-xl transition group">
+            <div class="w-12 h-12 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center mb-4"><i class="fa-solid fa-map-location-dot text-xl"></i></div>
+            <h3 class="font-serif text-2xl font-bold text-forest-900 group-hover:text-ocean-700 transition">All 25 Districts</h3>
+            <p class="text-sm text-gray-600 mt-2">Filter by province, explore landmarks, coordinates, and nature reserves across the entire island.</p>
+          </a>
+          <a href="rainforests.html" class="bg-white p-7 rounded-2xl border border-sand-200 shadow-sm hover:shadow-xl transition group">
+            <div class="w-12 h-12 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center mb-4"><i class="fa-solid fa-tree text-xl"></i></div>
+            <h3 class="font-serif text-2xl font-bold text-forest-900 group-hover:text-ocean-700 transition">Rainforests</h3>
+            <p class="text-sm text-gray-600 mt-2">Step into Sinharaja, Knuckles Mountain Range, Horton Plains, and Kanneliya biosphere reserves.</p>
+          </a>
+          <a href="wildlife.html" class="bg-white p-7 rounded-2xl border border-sand-200 shadow-sm hover:shadow-xl transition group">
+            <div class="w-12 h-12 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center mb-4"><i class="fa-solid fa-paw text-xl"></i></div>
+            <h3 class="font-serif text-2xl font-bold text-forest-900 group-hover:text-ocean-700 transition">Wildlife Platform</h3>
+            <p class="text-sm text-gray-600 mt-2">Scientifically accurate guide to Sri Lankan elephants, leopards, endemic birds, and marine life.</p>
+          </a>
+          <a href="parks.html" class="bg-white p-7 rounded-2xl border border-sand-200 shadow-sm hover:shadow-xl transition group">
+            <div class="w-12 h-12 rounded-xl bg-ocean-100 text-ocean-700 flex items-center justify-center mb-4"><i class="fa-solid fa-binoculars text-xl"></i></div>
+            <h3 class="font-serif text-2xl font-bold text-forest-900 group-hover:text-ocean-700 transition">National Parks</h3>
+            <p class="text-sm text-gray-600 mt-2">Plan safaris in Yala, Wilpattu, Udawalawe, Minneriya, Bundala, and Gal Oya.</p>
+          </a>
+          <a href="map.html" class="bg-white p-7 rounded-2xl border border-sand-200 shadow-sm hover:shadow-xl transition group">
+            <div class="w-12 h-12 rounded-xl bg-ocean-100 text-ocean-700 flex items-center justify-center mb-4"><i class="fa-solid fa-location-crosshairs text-xl"></i></div>
+            <h3 class="font-serif text-2xl font-bold text-forest-900 group-hover:text-ocean-700 transition">Interactive Map &amp; GPS</h3>
+            <p class="text-sm text-gray-600 mt-2">Real OpenStreetMap map with live GPS tracking, telemetry, and OSRM route calculation.</p>
+          </a>
+          <a href="hotels.html" class="bg-white p-7 rounded-2xl border border-sand-200 shadow-sm hover:shadow-xl transition group">
+            <div class="w-12 h-12 rounded-xl bg-sand-100 text-sand-700 flex items-center justify-center mb-4"><i class="fa-solid fa-hotel text-xl"></i></div>
+            <h3 class="font-serif text-2xl font-bold text-forest-900 group-hover:text-ocean-700 transition">Nearby Hotels</h3>
+            <p class="text-sm text-gray-600 mt-2">Find verified accommodation around any destination using the live OpenStreetMap Overpass API.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="bg-forest-900 text-sand-100 py-14 border-t border-white/10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-center md:text-left">
+        <h3 class="font-serif text-2xl font-bold text-white">Explore Sri Lanka</h3>
+        <p class="text-sand-400 text-xs uppercase tracking-[0.22em] mt-1">Discover More. Experience Sri Lanka.</p>
+        <p class="text-xs text-sand-100/60 mt-3">Map data &copy; OpenStreetMap contributors · Routing via OSRM · Designed for SEO &amp; Indexing.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5 text-sm">
+        <a href="districts.html" class="hover:text-sand-400 transition">25 Districts</a>
+        <a href="rainforests.html" class="hover:text-sand-400 transition">Rainforests</a>
+        <a href="wildlife.html" class="hover:text-sand-400 transition">Wildlife</a>
+        <a href="parks.html" class="hover:text-sand-400 transition">National Parks</a>
+        <a href="map.html" class="hover:text-sand-400 transition">Live Map</a>
+        <a href="hotels.html" class="hover:text-sand-400 transition">Hotels</a>
+        <a href="planner.html" class="hover:text-sand-400 transition">Trip Planner</a>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.getElementById('main-header');
+      if (window.scrollY > 50) { h.classList.add('nav-scrolled'); h.classList.remove('nav-transparent'); }
+      else { h.classList.remove('nav-scrolled'); h.classList.add('nav-transparent'); }
+    });
+  </script>
+</body></html>
